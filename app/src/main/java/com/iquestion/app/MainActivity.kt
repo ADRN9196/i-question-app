@@ -40,7 +40,13 @@ class MainActivity : ComponentActivity() {
                 )
             ) {
                 if (showSettings) {
-                    SettingsScreen(address, vm::saveServerAddress, { showSettings = false }, Modifier.fillMaxSize())
+                    SettingsScreen(
+                        serverAddress = address,
+                        onSave = vm::saveServerAddress,
+                        onClearChat = vm::clearChat,
+                        onBack = { showSettings = false },
+                        modifier = Modifier.fillMaxSize()
+                    )
                 } else {
                     ChatScreen(messages, status, sending, vm::send, { showSettings = true }, Modifier.fillMaxSize())
                 }

@@ -25,6 +25,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val _sending = MutableStateFlow(false)
     val sending: StateFlow<Boolean> = _sending.asStateFlow()
 
+    fun clearChat() {
+        // Conversation messages are held only in memory; clearing removes them immediately.
+        _messages.value = emptyList()
+        _status.value = if (_serverAddress.value.isBlank()) "NOT CONNECTED" else "READY"
+    }
+
     fun saveServerAddress(address: String) {
         val cleaned = address.trim().trimEnd('/')
         _serverAddress.value = cleaned

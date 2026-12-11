@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,10 +35,12 @@ import androidx.compose.ui.unit.sp
 fun SettingsScreen(
     serverAddress: String,
     onSave: (String) -> Unit,
+    onClearChat: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var address by remember(serverAddress) { mutableStateOf(serverAddress) }
+    var showClearConfirmation by remember { mutableStateOf(false) }
     val validAddress = address.trim().let { it.startsWith("http://") || it.startsWith("https://") }
 
     Column(
@@ -78,7 +82,27 @@ fun SettingsScreen(
             Text("SAVE", color = Color.Black, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
         }
 
-        Spacer(Modifier.height(38.dp))
+        Spacer(Modifier.height(30.dp))
+        HorizontalDivider(color = Color(0xFF333333))
+        Spacer(Modifier.height(22.dp))
+        Text("CLEAR CHAT", color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "Permanently delete all messages in this conversation.",
+            color = Color.Gray, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 17.sp
+        )
+        Spacer(Modifier.height(12.dp))
+        Box(
+            modifier = Modifier.fillMaxWidth()
+                .border(1.dp, Color(0xFF777777))
+                .clickable { showClearConfirmation = true }
+                .padding(14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("CLEAR CHAT", color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        }
+
+        Spacer(Modifier.height(30.dp))
         HorizontalDivider(color = Color(0xFF333333))
         Spacer(Modifier.height(22.dp))
         Text("ABOUT", color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
@@ -86,6 +110,44 @@ fun SettingsScreen(
         Text(
             "i?\nVersion 0.1.0\n\nA minimal interface for local AI.\nPowered by LM Studio.\nRemote access via Tailscale.",
             color = Color.Gray, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 21.sp
+        )
+    }
+
+
+    if (showClearConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirmation = false },
+            containerColor = Color(0xFF171717),
+            title = {
+                Text(
+                    "CLEAR CHAT?",
+                    color = Color.White,
+                    fontFamily = FontFamily.Monospace
+                )
+            },
+            text = {
+                Text(
+                    "This will permanently delete all messages in this conversation. This action cannot be undone.",
+                    color = Color.LightGray,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onClearChat()
+                        showClearConfirmation = false
+                    }
+                ) {
+                    Text("CLEAR", color = Color.White, fontFamily = FontFamily.Monospace)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirmation = false }) {
+                    Text("CANCEL", color = Color.LightGray, fontFamily = FontFamily.Monospace)
+                }
+            }
         )
     }
 }

@@ -7,7 +7,7 @@ A minimal monochrome Android chat client for a local model served by LM Studio, 
 - LM Studio OpenAI-compatible API (`/v1/models` and `/v1/chat/completions`).
 - Streaming assistant responses.
 - Concise system prompt; no emojis.
-- Long-press a message bubble to copy it.
+- Long-press a message bubble to copy it.\n- Clear Chat in Settings with a confirmation step.
 - Saves the LM Studio server address locally.
 - Black-and-white interface and lowercase `i?` launcher icon.
 
@@ -34,7 +34,7 @@ GitHub Actions also builds a debug APK on pushes and manual runs.
 This initial version permits HTTP for private-network LM Studio setups. HTTP is not encrypted at the application layer. Restrict the LM Studio API to trusted devices on your tailnet and never expose its port publicly. Do not commit private addresses or credentials.
 
 ## Limitations
-- Chat history is held in memory and is cleared when the app process is restarted.
+- Chat history is held only in memory; it is lost when the app process is restarted. Clear Chat immediately empties the current conversation and has no recovery option.
 - The first model returned by LM Studio is selected.
 - No API-key setting is included.
 - Test on your target device before release.
