@@ -219,7 +219,7 @@ private fun MessageBubble(message: ChatMessage, onLongPress: () -> Unit) {
             modifier = Modifier.widthIn(max = 310.dp)
                 .background(if (isUser) Color.White else Color(0xFF202020), RoundedCornerShape(2.dp))
                 .pointerInput(message.id, message.text) {
-                    detectTapGestures(onLongPress = onLongPress)
+                    detectTapGestures(onLongPress = { onLongPress() })
                 }
                 .padding(13.dp)
         ) {
