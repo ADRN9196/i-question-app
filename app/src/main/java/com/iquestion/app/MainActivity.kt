@@ -25,6 +25,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: ChatViewModel = viewModel()
             val address by vm.serverAddress.collectAsState()
+            val chatProvider by vm.chatProvider.collectAsState()
+            val geminiApiKey by vm.geminiApiKey.collectAsState()
+            val geminiModel by vm.geminiModel.collectAsState()
             val messages by vm.messages.collectAsState()
             val status by vm.status.collectAsState()
             val sending by vm.sending.collectAsState()
@@ -42,13 +45,16 @@ class MainActivity : ComponentActivity() {
                 if (showSettings) {
                     SettingsScreen(
                         serverAddress = address,
+                        geminiApiKey = geminiApiKey,
+                        geminiModel = geminiModel,
                         onSave = vm::saveServerAddress,
+                        onSaveGemini = vm::saveGeminiSettings,
                         onClearChat = vm::clearChat,
                         onBack = { showSettings = false },
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    ChatScreen(messages, status, sending, vm::send, { showSettings = true }, Modifier.fillMaxSize())
+                    ChatScreen(messages, status, sending, chatProvider, vm::setChatProvider, vm::send, { showSettings = true }, vm::clearChat, Modifier.fillMaxSize())
                 }
             }
         }

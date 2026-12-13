@@ -38,3 +38,11 @@ This initial version permits HTTP for private-network LM Studio setups. HTTP is 
 - The first model returned by LM Studio is selected.
 - No API-key setting is included.
 - Test on your target device before release.
+
+## Chat providers
+
+The chat screen can switch between **LOCAL** (LM Studio's OpenAI-compatible API) and **GEMINI** (Google's Gemini Developer API). Photo-generation workflows are kept separate from this chat-provider setting and should continue to use the local SwarmUI endpoint.
+
+For Gemini, enter your own API key and model name in Settings. The key is encrypted with Android Keystore on the device and is not written into source code. Do not commit API keys to GitHub. Direct client-side API keys can still be exposed on a compromised or reverse-engineered device; for a public production app, Google recommends Firebase AI Logic with App Check.
+
+Chat requests do not add an app-defined system prompt or automatically rewrite the user's text. The text entered is sent unchanged as the newest user message; prior conversation messages are included as context. Gemini chat is sent to Google's service, while Local chat is sent to the configured LM Studio endpoint.

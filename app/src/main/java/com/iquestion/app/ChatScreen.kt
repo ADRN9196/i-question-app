@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,13 +56,18 @@ fun ChatScreen(
     messages: List<ChatMessage>,
     status: String,
     sending: Boolean,
+    chatProvider: String,
+    onProviderChange: (String) -> Unit,
     onSend: (String) -> Unit,
     onSettings: () -> Unit,
+    onClearChat: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var input by remember { mutableStateOf("") }
+    var showClearConfirmation by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val keyboard = LocalSoftwareKeyboardController.current
+    val clipboard = LocalClipboardManager.current
 
     LaunchedEffect(messages.size, messages.lastOrNull()?.text) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
@@ -77,11 +84,31 @@ fun ChatScreen(
                 .border(0.5.dp, Color(0xFF333333)).padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("⚙", color = Color.White, fontSize = 23.sp,
-                modifier = Modifier.clickable { onSettings() }.padding(end = 18.dp))
             Text("i?", color = Color.White, fontFamily = Mono, fontWeight = FontWeight.Medium, fontSize = 20.sp)
             Spacer(Modifier.weight(1f))
-            Text(status, color = Color.Gray, fontFamily = Mono, fontSize = 9.sp)
+            Row(
+                modifier = Modifier.padding(end = 10.dp).border(0.5.dp, Color(0xFF555555)).padding(horizontal = 7.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("LOCAL", color = if (chatProvider == "LOCAL") Color.White else Color.Gray,
+                    fontFamily = Mono, fontSize = 9.sp, modifier = Modifier.clickable { onProviderChange("LOCAL") })
+                Text("/", color = Color(0xFF555555), fontFamily = Mono, fontSize = 9.sp)
+                Text("GEMINI", color = if (chatProvider == "GEMINI") Color.White else Color.Gray,
+                    fontFamily = Mono, fontSize = 9.sp, modifier = Modifier.clickable { onProviderChange("GEMINI") })
+            }
+            Text(status, color = Color.Gray, fontFamily = Mono, fontSize = 8.sp, maxLines = 1)
+            Text(
+                "▣", color = if (messages.isEmpty()) Color(0xFF555555) else Color.White,
+                fontSize = 19.sp,
+                modifier = Modifier.padding(start = 16.dp).clickable(enabled = messages.isNotEmpty()) {
+                    val conversation = messages.joinToString("\n\n") { message ->
+                        val speaker = if (message.role == "user") "YOU" else "i?"
+                        "$speaker\n${message.text}"
+                    }
+                    clipboard.setText(AnnotatedString(conversation))
+                }
+            )
         }
 
         LazyColumn(
@@ -98,6 +125,11 @@ fun ChatScreen(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Text(
+                "⌫", color = Color.White, fontFamily = Mono, fontSize = 23.sp,
+                modifier = Modifier.size(40.dp).clickable { showClearConfirmation = true }
+                    .padding(top = 7.dp)
+            )
             BasicTextField(
                 value = input,
                 onValueChange = { input = it },
@@ -128,7 +160,37 @@ fun ChatScreen(
             ) {
                 Text("↑", color = Color.Black, fontSize = 24.sp, fontFamily = Mono)
             }
+            Text(
+                "⚙", color = Color.White, fontSize = 23.sp,
+                modifier = Modifier.size(40.dp).clickable { onSettings() }.padding(top = 7.dp)
+            )
         }
+    }
+
+    if (showClearConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirmation = false },
+            containerColor = Color(0xFF171717),
+            title = { Text("CLEAR CHAT?", color = Color.White, fontFamily = Mono) },
+            text = {
+                Text(
+                    "This will remove all messages in this conversation. This action cannot be undone.",
+                    color = Color.LightGray, fontFamily = Mono, fontSize = 12.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onClearChat()
+                    input = ""
+                    showClearConfirmation = false
+                }) { Text("CLEAR", color = Color.White, fontFamily = Mono) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirmation = false }) {
+                    Text("CANCEL", color = Color.LightGray, fontFamily = Mono)
+                }
+            }
+        )
     }
 }
 
