@@ -96,7 +96,7 @@ fun SettingsScreen(
             singleLine = true,
             textStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth().border(1.dp, Color.Gray).padding(15.dp),
-            decorationBox = { inner -> Box { if (swarm.isEmpty()) Text("http://100.124.89.10:1234", color = Color.Gray, fontSize = 14.sp, fontFamily = FontFamily.Monospace); inner() } }
+            decorationBox = { inner -> Box { if (swarm.isEmpty()) Text("http://100.124.89.10:7801", color = Color.Gray, fontSize = 14.sp, fontFamily = FontFamily.Monospace); inner() } }
         )
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().background(Color.White).clickable { onSaveSwarm(swarm); onBack() }.padding(15.dp), contentAlignment = Alignment.Center) {

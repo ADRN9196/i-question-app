@@ -72,14 +72,14 @@ class MainActivity : ComponentActivity() {
                     selectedTab == "CHAT" -> Column(Modifier.fillMaxSize().background(Color.Black)) {
                         ChatScreen(messages = messages, status = status, sending = sending, onSend = vm::send,
                             onSettings = { showSettings = true }, onClearChat = vm::clearChat,
-                            modifier = Modifier.weight(1f).fillMaxWidth())
-                        BottomTabs(selectedTab) { selectedTab = it }
+                            selectedMode = selectedTab, onModeSelect = { selectedTab = it },
+                            modifier = Modifier.fillMaxSize())
                     }
                     else -> Column(Modifier.fillMaxSize().background(Color.Black)) {
                         PhotoScreen(swarmAddress = swarmAddress, onSettings = { showSettings = true },
                             onPickSaveFolder = { folderPicker.launch(null) }, onSaveImage = ::saveBitmap,
-                            modifier = Modifier.weight(1f).fillMaxWidth())
-                        BottomTabs(selectedTab) { selectedTab = it }
+                            selectedMode = selectedTab, onModeSelect = { selectedTab = it },
+                            modifier = Modifier.fillMaxSize())
                     }
                 }
             }
@@ -87,13 +87,3 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-private fun BottomTabs(selected: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(52.dp).background(Color.Black), verticalAlignment = Alignment.CenterVertically) {
-        listOf("CHAT", "PHOTO").forEach { tab ->
-            Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(tab) }, contentAlignment = Alignment.Center) {
-                Text(tab, color = if (selected == tab) Color.White else Color.Gray, fontSize = 10.sp, letterSpacing = 1.sp)
-            }
-        }
-    }
-}

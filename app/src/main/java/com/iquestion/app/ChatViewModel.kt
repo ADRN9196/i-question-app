@@ -16,7 +16,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val _serverAddress = MutableStateFlow(preferences.getString("server_address", "http://100.124.89.10:1234") ?: "http://100.124.89.10:1234")
     val serverAddress: StateFlow<String> = _serverAddress.asStateFlow()
 
-    private val _swarmAddress = MutableStateFlow(preferences.getString("swarm_address", "http://100.124.89.10:1234") ?: "http://100.124.89.10:1234")
+    private val _swarmAddress = MutableStateFlow((preferences.getString("swarm_address", null) ?: "http://100.124.89.10:7801").let { if (it == "http://100.124.89.10:1234") "http://100.124.89.10:7801" else it })
     val swarmAddress: StateFlow<String> = _swarmAddress.asStateFlow()
     val savedPhotoFolder: String? get() = preferences.getString("photo_folder", null)
 

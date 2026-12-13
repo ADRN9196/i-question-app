@@ -33,6 +33,8 @@ fun PhotoScreen(
     onSettings: () -> Unit,
     onPickSaveFolder: () -> Unit,
     onSaveImage: (Bitmap) -> Boolean,
+    selectedMode: String,
+    onModeSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var prompt by remember { mutableStateOf("") }
@@ -80,6 +82,7 @@ fun PhotoScreen(
             Spacer(Modifier.weight(1f))
             Text("⚙", color = Color.White, fontSize = 19.sp, modifier = Modifier.clickable { onSettings() })
         }
+        ModeTabs(selectedMode, onModeSelect)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Box(Modifier.fillMaxWidth().height(230.dp).border(1.dp, Color(0xFF444444)).background(Color(0xFF101010)), contentAlignment = Alignment.Center) {
                 if (bitmap != null) Image(bitmap!!.asImageBitmap(), contentDescription = "Generated image", modifier = Modifier.fillMaxSize())

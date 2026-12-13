@@ -18,7 +18,7 @@ A minimal monochrome Android chat client for a local model served by LM Studio, 
 
 ## Default server addresses
 - LM Studio: `http://100.124.89.10:1234`
-- SwarmUI: `http://100.124.89.10:1234`
+- SwarmUI: `http://100.124.89.10:7801`
 
 Change either address in Settings if your endpoints use different addresses or ports. For LM Studio, the app adds `/v1` automatically; do not include `/v1` in that setting. SwarmUI is accessed through its `/API` routes.
 

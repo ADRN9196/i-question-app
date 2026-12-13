@@ -60,6 +60,8 @@ fun ChatScreen(
     onSend: (String) -> Unit,
     onSettings: () -> Unit,
     onClearChat: () -> Unit,
+    selectedMode: String,
+    onModeSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var input by remember { mutableStateOf("") }
@@ -97,6 +99,8 @@ fun ChatScreen(
             Text("⚙", color = Color.White, fontSize = 19.sp,
                 modifier = Modifier.clickable { onSettings() }.padding(start = 12.dp))
         }
+
+        ModeTabs(selectedMode, onModeSelect)
 
         LazyColumn(
             state = listState,
