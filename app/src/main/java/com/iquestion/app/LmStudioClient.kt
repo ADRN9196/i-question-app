@@ -48,6 +48,7 @@ class LmStudioClient(baseAddress: String) {
             connection.setRequestProperty("Accept", "text/event-stream")
 
             val history = JSONArray()
+            history.put(JSONObject().put("role", "system").put("content", AiPrompt.SYSTEM))
             messages.forEach { message ->
                 history.put(JSONObject().put("role", message.role).put("content", message.text))
             }
