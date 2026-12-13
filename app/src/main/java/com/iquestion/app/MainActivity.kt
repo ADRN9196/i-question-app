@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
             val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
                 if (uri != null) {
                     try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (_: Exception) { }
-                    saveFolder = uri.toString(); vm.savePhotoFolder(saveFolder)
+                    val selectedFolder = uri.toString(); saveFolder = selectedFolder; vm.savePhotoFolder(selectedFolder)
                     val root = DocumentFile.fromTreeUri(this@MainActivity, uri)
                     if (root?.findFile(".nomedia") == null) root?.createFile("application/octet-stream", ".nomedia")
                 }
