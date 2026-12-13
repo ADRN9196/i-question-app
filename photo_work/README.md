@@ -6,7 +6,7 @@ A minimal monochrome Android chat client for a local model served by LM Studio, 
 - Chat opens immediately with the original compact black-and-white layout.
 - LM Studio OpenAI-compatible API (`/v1/models` and `/v1/chat/completions`).
 - Streaming assistant responses.
-- Long-press a message bubble to copy it.
+- Long-press any message bubble to open a compact action popup with Copy, Delete, and Resend.
 - Copy the full conversation from the chat header.
 - Clear the current conversation using the eraser control, with confirmation.
 - Settings gear is in the upper-right corner of the chat and photo headers.

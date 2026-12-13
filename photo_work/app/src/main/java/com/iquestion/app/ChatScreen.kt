@@ -60,12 +60,15 @@ fun ChatScreen(
     onSend: (String) -> Unit,
     onSettings: () -> Unit,
     onClearChat: () -> Unit,
+    onDeleteMessage: (String) -> Unit,
+    onResendMessage: (ChatMessage) -> Unit,
     selectedMode: String,
     onModeSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var input by remember { mutableStateOf("") }
     var showClearConfirmation by remember { mutableStateOf(false) }
+    var selectedMessage by remember { mutableStateOf<ChatMessage?>(null) }
     val listState = rememberLazyListState()
     val keyboard = LocalSoftwareKeyboardController.current
     val clipboard = LocalClipboardManager.current
@@ -108,7 +111,9 @@ fun ChatScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(messages, key = { it.id }) { message -> MessageBubble(message) }
+            items(messages, key = { it.id }) { message ->
+                MessageBubble(message, onLongPress = { selectedMessage = message })
+            }
         }
 
         Row(
@@ -151,6 +156,36 @@ fun ChatScreen(
         }
     }
 
+    selectedMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = { selectedMessage = null },
+            containerColor = Color(0xFF171717),
+            title = { Text("MESSAGE", color = Color.White, fontFamily = Mono) },
+            text = { Text("Choose an action for this message.", color = Color.LightGray, fontFamily = Mono, fontSize = 12.sp) },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        clipboard.setText(AnnotatedString(message.text))
+                        selectedMessage = null
+                    }) { Text("COPY", color = Color.White, fontFamily = Mono) }
+                    TextButton(onClick = {
+                        onDeleteMessage(message.id)
+                        selectedMessage = null
+                    }) { Text("DELETE", color = Color.White, fontFamily = Mono) }
+                    TextButton(onClick = {
+                        onResendMessage(message)
+                        selectedMessage = null
+                    }, enabled = !sending) { Text("RESEND", color = Color.White, fontFamily = Mono) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedMessage = null }) {
+                    Text("CLOSE", color = Color.LightGray, fontFamily = Mono)
+                }
+            }
+        )
+    }
+
     if (showClearConfirmation) {
         AlertDialog(
             onDismissRequest = { showClearConfirmation = false },
@@ -172,8 +207,7 @@ fun ChatScreen(
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage) {
-    val clipboard = LocalClipboardManager.current
+private fun MessageBubble(message: ChatMessage, onLongPress: () -> Unit) {
     val isUser = message.role == "user"
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -185,9 +219,7 @@ private fun MessageBubble(message: ChatMessage) {
             modifier = Modifier.widthIn(max = 310.dp)
                 .background(if (isUser) Color.White else Color(0xFF202020), RoundedCornerShape(2.dp))
                 .pointerInput(message.id, message.text) {
-                    detectTapGestures(onLongPress = {
-                        if (message.text.isNotEmpty()) clipboard.setText(AnnotatedString(message.text))
-                    })
+                    detectTapGestures(onLongPress = onLongPress)
                 }
                 .padding(13.dp)
         ) {

@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     selectedTab == "CHAT" -> Column(Modifier.fillMaxSize().background(Color.Black)) {
                         ChatScreen(messages = messages, status = status, sending = sending, onSend = vm::send,
                             onSettings = { showSettings = true }, onClearChat = vm::clearChat,
+                            onDeleteMessage = vm::deleteMessage, onResendMessage = vm::resendMessage,
                             selectedMode = selectedTab, onModeSelect = { selectedTab = it },
                             modifier = Modifier.fillMaxSize())
                     }

@@ -16,7 +16,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val _serverAddress = MutableStateFlow(preferences.getString("server_address", "http://100.124.89.10:1234") ?: "http://100.124.89.10:1234")
     val serverAddress: StateFlow<String> = _serverAddress.asStateFlow()
 
-    private val _swarmAddress = MutableStateFlow((preferences.getString("swarm_address", null) ?: "http://100.124.89.10:7801").let { if (it == "http://100.124.89.10:1234") "http://100.124.89.10:7801" else it })
+    private val defaultSwarmAddress = "http://100.124.89.10:7801"
+    private val storedSwarmAddress = preferences.getString("swarm_address", null)
+    private val initialSwarmAddress = if (storedSwarmAddress == null || storedSwarmAddress == "http://100.124.89.10:1234") {
+        defaultSwarmAddress.also { preferences.edit().putString("swarm_address", it).apply() }
+    } else storedSwarmAddress
+    private val _swarmAddress = MutableStateFlow(initialSwarmAddress)
     val swarmAddress: StateFlow<String> = _swarmAddress.asStateFlow()
     val savedPhotoFolder: String? get() = preferences.getString("photo_folder", null)
 
@@ -41,6 +46,22 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // Conversation messages are held only in memory; clearing removes them immediately.
         _messages.value = emptyList()
         _status.value = if (_serverAddress.value.isBlank()) "NOT CONNECTED" else "READY"
+    }
+
+    fun deleteMessage(messageId: String) {
+        _messages.update { current -> current.filterNot { it.id == messageId } }
+    }
+
+    fun resendMessage(message: ChatMessage) {
+        if (_sending.value) return
+        val current = _messages.value
+        val prompt = if (message.role == "user") {
+            message.text
+        } else {
+            val selectedIndex = current.indexOfFirst { it.id == message.id }
+            current.take(selectedIndex.coerceAtLeast(0)).lastOrNull { it.role == "user" }?.text.orEmpty()
+        }
+        if (prompt.isNotBlank()) send(prompt)
     }
 
     fun saveServerAddress(address: String) {
