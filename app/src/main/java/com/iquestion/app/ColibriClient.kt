@@ -19,7 +19,8 @@ class ColibriClient(baseAddress: String) {
         }
     }
 
-    suspend fun verifyModel(modelId: String) = withContext(Dispatchers.IO) {
+    /** Returns the single model exposed by this persistent COLIBRI server process. */
+    suspend fun getLoadedModelId(): String = withContext(Dispatchers.IO) {
         val connection = open("models")
         try {
             connection.requestMethod = "GET"
@@ -30,11 +31,13 @@ class ColibriClient(baseAddress: String) {
             }
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
             val models = json.optJSONArray("data") ?: JSONArray()
-            val available = (0 until models.length()).mapNotNull { index ->
+            val loaded = (0 until models.length()).mapNotNull { index ->
                 models.optJSONObject(index)?.optString("id")?.takeIf { it.isNotBlank() }
-            }
-            if (modelId !in available) {
-                error("Model '$modelId' was not listed by COLIBRI. Available: ${available.joinToString().ifBlank { "none" }}")
+            }.distinct()
+            when (loaded.size) {
+                0 -> error("COLIBRI did not report a loaded model. Start or load a model in COLIBRI first.")
+                1 -> loaded.single()
+                else -> error("COLIBRI reported multiple models; refusing to guess which one is active: ${loaded.joinToString()}")
             }
         } finally {
             connection.disconnect()

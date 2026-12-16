@@ -13,10 +13,10 @@ import java.util.UUID
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences("i_question_settings", 0)
 
-    private val defaultColibriAddress = "http://100.124.89.10:8000/v1"
+    private val defaultColibriAddress = "http://100.124.89.10:8790/v1"
     private val storedColibriAddress = preferences.getString("server_address", null)
     private val initialColibriAddress = if (
-        storedColibriAddress == null || storedColibriAddress == "http://100.124.89.10:1234"
+        storedColibriAddress == null || storedColibriAddress == "http://100.124.89.10:1234" || storedColibriAddress == "http://100.124.89.10:8000/v1" || storedColibriAddress == "http://100.124.89.10:8000"
     ) {
         defaultColibriAddress.also { preferences.edit().putString("server_address", it).apply() }
     } else storedColibriAddress
@@ -45,6 +45,25 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _status = MutableStateFlow("NOT CONNECTED")
     val status: StateFlow<String> = _status.asStateFlow()
+
+    private val _activeModel = MutableStateFlow("NOT CHECKED")
+    val activeModel: StateFlow<String> = _activeModel.asStateFlow()
+
+    fun refreshColibriModel() {
+        val address = _serverAddress.value
+        if (address.isBlank()) {
+            _activeModel.value = "SERVER ADDRESS NOT SET"
+            return
+        }
+        _activeModel.value = "CHECKING..."
+        viewModelScope.launch {
+            try {
+                _activeModel.value = ColibriClient(address).getLoadedModelId()
+            } catch (error: Exception) {
+                _activeModel.value = "UNAVAILABLE: ${error.message ?: "Connection error"}"
+            }
+        }
+    }
 
     private val _sending = MutableStateFlow(false)
     val sending: StateFlow<Boolean> = _sending.asStateFlow()
@@ -100,8 +119,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 val client = ColibriClient(address)
-                val modelId = "qwen4-35b-a3b-colibri"
-                client.verifyModel(modelId)
+                // Discover the model currently exposed by COLIBRI on every send.
+                // This avoids stale IDs after changing the loaded model on the PC.
+                val modelId = client.getLoadedModelId()
+                _activeModel.value = modelId
                 _messages.update { it + ChatMessage(assistantId, "assistant", "") }
                 _status.value = "GENERATING"
 

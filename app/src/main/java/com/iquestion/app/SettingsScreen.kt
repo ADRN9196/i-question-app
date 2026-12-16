@@ -38,6 +38,8 @@ fun SettingsScreen(
     onSave: (String) -> Unit,
     onSaveSwarm: (String) -> Unit,
     onClearChat: () -> Unit,
+    activeModel: String,
+    onRefreshModel: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -67,7 +69,7 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxWidth().border(1.dp, Color.Gray).padding(15.dp),
             decorationBox = { inner ->
                 Box {
-                    if (address.isEmpty()) Text("http://100.124.89.10:8000/v1", color = Color.Gray,
+                    if (address.isEmpty()) Text("http://100.124.89.10:8790/v1", color = Color.Gray,
                         fontSize = 14.sp, fontFamily = FontFamily.Monospace)
                     inner()
                 }
@@ -84,6 +86,14 @@ fun SettingsScreen(
         ) {
             Text("SAVE", color = Color.Black, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
         }
+
+        Spacer(Modifier.height(14.dp))
+        Text("CURRENTLY LOADED MODEL", color = Color.LightGray, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(activeModel, color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp)
+        Spacer(Modifier.height(8.dp))
+        Text("REFRESH MODEL", color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 11.sp,
+            modifier = Modifier.clickable { onRefreshModel() }.border(1.dp, Color.Gray).padding(horizontal = 12.dp, vertical = 9.dp))
 
         Spacer(Modifier.height(30.dp))
         HorizontalDivider(color = Color(0xFF333333))

@@ -38,8 +38,10 @@ class MainActivity : ComponentActivity() {
             val swarmAddress by vm.swarmAddress.collectAsState()
             val messages by vm.messages.collectAsState()
             val status by vm.status.collectAsState()
+            val activeModel by vm.activeModel.collectAsState()
             val sending by vm.sending.collectAsState()
             var showSettings by remember { mutableStateOf(false) }
+            LaunchedEffect(showSettings) { if (showSettings) vm.refreshColibriModel() }
             var selectedTab by remember { mutableStateOf("CHAT") }
             var saveFolder by remember { mutableStateOf(vm.savedPhotoFolder) }
             val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -67,7 +69,9 @@ class MainActivity : ComponentActivity() {
                     showSettings -> SettingsScreen(
                         serverAddress = address, swarmAddress = swarmAddress,
                         onSave = vm::saveServerAddress, onSaveSwarm = vm::saveSwarmAddress,
-                        onClearChat = vm::clearChat, onBack = { showSettings = false }, modifier = Modifier.fillMaxSize()
+                        onClearChat = vm::clearChat, activeModel = activeModel,
+                        onRefreshModel = vm::refreshColibriModel,
+                        onBack = { showSettings = false }, modifier = Modifier.fillMaxSize()
                     )
                     selectedTab == "CHAT" -> Column(Modifier.fillMaxSize().background(Color.Black)) {
                         ChatScreen(messages = messages, status = status, sending = sending, onSend = vm::send,
