@@ -56,7 +56,7 @@ fun SettingsScreen(
             modifier = Modifier.clickable { onBack() }.padding(bottom = 36.dp))
         Text("SETTINGS", color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 23.sp)
         Spacer(Modifier.height(36.dp))
-        Text("LM STUDIO ADDRESS", color = Color.LightGray, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        Text("COLIBRI BASE URL", color = Color.LightGray, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
         Spacer(Modifier.height(12.dp))
 
         BasicTextField(
@@ -67,7 +67,7 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxWidth().border(1.dp, Color.Gray).padding(15.dp),
             decorationBox = { inner ->
                 Box {
-                    if (address.isEmpty()) Text("http://100.x.x.x:1234", color = Color.Gray,
+                    if (address.isEmpty()) Text("http://100.124.89.10:8000/v1", color = Color.Gray,
                         fontSize = 14.sp, fontFamily = FontFamily.Monospace)
                     inner()
                 }
@@ -129,7 +129,7 @@ fun SettingsScreen(
         Text("ABOUT", color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
         Spacer(Modifier.height(14.dp))
         Text(
-            "i?\nVersion 0.1.0\n\nA minimal interface for local AI.\nPowered by LM Studio.\nRemote access via Tailscale.",
+            "i?\nVersion 0.1.0\n\nA minimal interface for local AI.\nPowered by COLIBRI.\nRemote access via Tailscale.",
             color = Color.Gray, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 21.sp
         )
     }

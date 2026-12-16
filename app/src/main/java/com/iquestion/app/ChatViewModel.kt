@@ -13,7 +13,14 @@ import java.util.UUID
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences("i_question_settings", 0)
 
-    private val _serverAddress = MutableStateFlow(preferences.getString("server_address", "http://100.124.89.10:1234") ?: "http://100.124.89.10:1234")
+    private val defaultColibriAddress = "http://100.124.89.10:8000/v1"
+    private val storedColibriAddress = preferences.getString("server_address", null)
+    private val initialColibriAddress = if (
+        storedColibriAddress == null || storedColibriAddress == "http://100.124.89.10:1234"
+    ) {
+        defaultColibriAddress.also { preferences.edit().putString("server_address", it).apply() }
+    } else storedColibriAddress
+    private val _serverAddress = MutableStateFlow(initialColibriAddress)
     val serverAddress: StateFlow<String> = _serverAddress.asStateFlow()
 
     private val defaultSwarmAddress = "http://100.124.89.10:7801"
@@ -92,8 +99,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             try {
-                val client = LmStudioClient(address)
-                val modelId = client.getModelId()
+                val client = ColibriClient(address)
+                val modelId = "qwen4-35b-a3b-colibri"
+                client.verifyModel(modelId)
                 _messages.update { it + ChatMessage(assistantId, "assistant", "") }
                 _status.value = "GENERATING"
 

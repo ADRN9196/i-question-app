@@ -36,3 +36,12 @@ Open in Android Studio and sync Gradle, then run on an Android device. The proje
 - The first model returned by LM Studio is selected.
 - No API-key setting is included.
 - HTTP is enabled for private-network setups. Keep both services on a trusted private network.
+
+
+## Chat connection (COLIBRI)
+
+Chat Mode connects to JustVugg/colibri through its OpenAI-compatible API. The default app URL is `http://100.124.89.10:8000/v1`, and the configured model ID is `qwen4-35b-a3b-colibri`. The app checks `GET /v1/models` before sending chat requests and streams from `POST /v1/chat/completions`.
+
+COLIBRI's server defaults to listening on `127.0.0.1`, which is reachable only from the PC itself. For phone access over Tailscale, configure COLIBRI to listen on the PC's Tailscale IP (the default shown above assumes that IP is still `100.124.89.10`) and port `8000`. Keep the server restricted to your trusted Tailscale network; do not expose it publicly. If your Tailscale IP or port differs, change the COLIBRI Base URL in the app's Settings.
+
+COLIBRI does not require an API key by default. If you enable `COLI_API_KEY` on the server, the current app client will need an Authorization header feature added before it can connect.
