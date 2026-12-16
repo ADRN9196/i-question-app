@@ -90,7 +90,7 @@ class PendingJobStore(context: Context) {
     fun markDismissed(paths: List<String>) {
         val existing = getDismissed().toMutableSet()
         existing.addAll(paths)
-        prefs.edit().putStringSet("dismissed_paths", existing.takeLast(100).toSet()).apply()
+        prefs.edit().putStringSet("dismissed_paths", existing.toList().takeLast(100).toSet()).apply()
     }
 
     fun getDismissed(): Set<String> =
