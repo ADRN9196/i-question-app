@@ -34,14 +34,16 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val vm: ChatViewModel = viewModel()
-            val address by vm.serverAddress.collectAsState()
+            val colibriAddress by vm.colibriAddress.collectAsState()
+            val lmStudioAddress by vm.lmStudioAddress.collectAsState()
+            val selectedEngine by vm.selectedEngine.collectAsState()
             val swarmAddress by vm.swarmAddress.collectAsState()
             val messages by vm.messages.collectAsState()
             val status by vm.status.collectAsState()
             val activeModel by vm.activeModel.collectAsState()
             val sending by vm.sending.collectAsState()
             var showSettings by remember { mutableStateOf(false) }
-            LaunchedEffect(showSettings) { if (showSettings) vm.refreshColibriModel() }
+            LaunchedEffect(showSettings, selectedEngine) { if (showSettings) vm.refreshActiveModel() }
             var selectedTab by remember { mutableStateOf("CHAT") }
             var saveFolder by remember { mutableStateOf(vm.savedPhotoFolder) }
             val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -67,10 +69,12 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Color(0xFF111111), primary = Color.White, onBackground = Color.White, onSurface = Color.White)) {
                 when {
                     showSettings -> SettingsScreen(
-                        serverAddress = address, swarmAddress = swarmAddress,
-                        onSave = vm::saveServerAddress, onSaveSwarm = vm::saveSwarmAddress,
+                        colibriAddress = colibriAddress, lmStudioAddress = lmStudioAddress,
+                        selectedEngine = selectedEngine, swarmAddress = swarmAddress,
+                        onSaveColibri = vm::saveColibriAddress, onSaveLmStudio = vm::saveLmStudioAddress,
+                        onSelectEngine = vm::selectEngine, onSaveSwarm = vm::saveSwarmAddress,
                         onClearChat = vm::clearChat, activeModel = activeModel,
-                        onRefreshModel = vm::refreshColibriModel,
+                        onRefreshModel = vm::refreshActiveModel,
                         onBack = { showSettings = false }, modifier = Modifier.fillMaxSize()
                     )
                     selectedTab == "CHAT" -> Column(Modifier.fillMaxSize().background(Color.Black)) {
